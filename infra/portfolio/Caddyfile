@@ -1,0 +1,5 @@
+# 도메인의 HTTPS 인증서를 Let's Encrypt에서 자동으로 발급·갱신한다.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy locus-nginx:80
+}
