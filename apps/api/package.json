@@ -22,7 +22,8 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "ts-node prisma/seed.ts",
-    "db:seed:records-no-img": "ts-node prisma/seed.records-no-img.ts"
+    "db:seed:records-no-img": "ts-node prisma/seed.records-no-img.ts",
+    "db:seed:portfolio": "ts-node prisma/seed.portfolio.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.967.0",
