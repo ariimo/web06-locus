@@ -46,7 +46,7 @@ import {
 import { RecordSearchService } from './services/records-search.service';
 import { RecordTagsService } from './services/records-tags.service';
 import { RecordImageService } from './services/records-image.service';
-import { RecordSnapshotService } from './services/records-snapshot.service';
+import { RecordSnapshotPublisher } from './services/records-snapshot-publisher.service';
 import { RecordQueryService } from './services/records-query.service';
 import { RecordGraphService } from './services/records-graph.service';
 import { RecordLocationService } from './services/records-location.service';
@@ -65,7 +65,7 @@ export class RecordsService {
     private readonly recordSearchService: RecordSearchService,
     private readonly recordTagsService: RecordTagsService,
     private readonly recordImageService: RecordImageService,
-    private readonly recordSnapshotService: RecordSnapshotService,
+    private readonly recordSnapshotPublisher: RecordSnapshotPublisher,
     private readonly recordQueryService: RecordQueryService,
     private readonly recordGraphService: RecordGraphService,
     private readonly recordLocationService: RecordLocationService,
@@ -182,6 +182,9 @@ export class RecordsService {
         const updated = await tx.record.update({
           where: { id: existing.id },
           data: {
+            // 태그만 바꿔도 records 행을 UPDATE해 커밋까지 잠근다.
+            // 같은 기록의 동시 변경이 대기해야 스냅샷 내용과 outbox id의 순서가 어긋나지 않는다.
+            updatedAt: new Date(),
             ...(dto.title !== undefined && { title: dto.title }),
             ...(dto.content !== undefined && { content: dto.content }),
             ...(dto.location && { locationName, locationAddress }),
@@ -294,17 +297,7 @@ export class RecordsService {
     eventType: OutboxEventType,
     recordId: bigint,
   ): Promise<void> {
-    const payload = await this.recordSnapshotService.buildSnapshot(
-      tx,
-      recordId,
-    );
-
-    await this.outboxService.publish(tx, {
-      aggregateType: AGGREGATE_TYPE.RECORD,
-      aggregateId: recordId.toString(),
-      eventType,
-      payload,
-    });
+    await this.recordSnapshotPublisher.publish(tx, eventType, recordId);
   }
 
   async deleteRecord(userId: bigint, publicId: string): Promise<void> {
@@ -336,7 +329,34 @@ export class RecordsService {
 
     try {
       await this.prisma.$transaction(async (tx) => {
+        // 기록 행을 먼저 잠가, 진행 중인 연결 추가가 끝난 뒤의 연결을 읽는다.
+        await this.recordSnapshotPublisher.lockRecords(tx, [record.id]);
+
+        // 연결 행은 cascade로 지워지지만 상대 기록의 연결 수는 저장 컬럼이라 직접 줄인다.
+        const connections = await tx.connection.findMany({
+          where: { fromRecordId: record.id },
+          select: { toRecordId: true },
+        });
+        const removedByPartner = new Map<bigint, number>();
+        for (const { toRecordId } of connections) {
+          removedByPartner.set(
+            toRecordId,
+            (removedByPartner.get(toRecordId) ?? 0) + 1,
+          );
+        }
+        const partnerIds = await this.recordSnapshotPublisher.lockRecords(tx, [
+          ...removedByPartner.keys(),
+        ]);
+
         await tx.record.delete({ where: { id: record.id } });
+
+        for (const partnerId of partnerIds) {
+          await this.incrementConnectionsCount(
+            tx,
+            partnerId,
+            -(removedByPartner.get(partnerId) ?? 0),
+          );
+        }
 
         await this.outboxService.publish(tx, {
           aggregateType: AGGREGATE_TYPE.RECORD,
@@ -355,6 +375,16 @@ export class RecordsService {
         throw new RecordDeletionFailedException(error);
       }
       throw new Error('Unexpected non-Error exception thrown');
+    }
+
+    // 삭제한 기록이 들어 있던 그래프 캐시를 지운다. 실패해도 삭제는 이미 끝났으므로 로그만 남긴다.
+    try {
+      await this.redisService.deleteCachedGraph(userId, publicId);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete cached graph: publicId=${publicId}`,
+        error instanceof Error ? error.stack : String(error),
+      );
     }
 
     this.logger.log(`Record deleted: publicId=${publicId}, userId=${userId}`);
