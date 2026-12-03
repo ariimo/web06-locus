@@ -1,0 +1,142 @@
+# 포트폴리오용 단일 서버 배포
+# - 모든 서비스를 서버 한 대에서 실행하고, 외부에는 Caddy(80, 443)만 연다.
+# - 실행: infra/portfolio 에서 `docker compose up -d --build`
+# - 자세한 절차는 infra/portfolio/README.md 참고
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  # HTTPS 인증서를 자동으로 발급·갱신하고 웹 서버로 전달한다.
+  caddy:
+    image: caddy:2-alpine
+    container_name: locus-caddy
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - locus-nginx
+    restart: unless-stopped
+    logging: *logging
+
+  # 웹 정적 파일을 제공하고 /api 요청을 API로 전달한다.
+  locus-nginx:
+    build:
+      context: ../..
+      dockerfile: nginx/Dockerfile
+      args:
+        - VITE_NAVER_CLIENT_ID=${NAVER_MAP_CLIENT_ID}
+        - VITE_API_BASE_URL=/api
+    container_name: locus-nginx
+    depends_on:
+      - locus-api
+    restart: unless-stopped
+    logging: *logging
+
+  locus-api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    container_name: locus-api
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@locus-postgres:5432/${POSTGRES_DB}
+      - REDIS_HOST=locus-redis
+      - REDIS_PORT=6379
+      - RABBITMQ_URL=amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@locus-rabbitmq:5672
+      - ELASTICSEARCH_NODE=http://locus-elasticsearch:9200
+      - FRONTEND_URL=https://${DOMAIN}
+      - CORS_URL=https://${DOMAIN}
+    depends_on:
+      locus-postgres:
+        condition: service_healthy
+      locus-rabbitmq:
+        condition: service_healthy
+      locus-elasticsearch:
+        condition: service_healthy
+      locus-redis:
+        condition: service_started
+    restart: unless-stopped
+    logging: *logging
+
+  locus-postgres:
+    image: postgis/postgis:17-3.4
+    container_name: locus-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init/20_locus.sh:/docker-entrypoint-initdb.d/20_locus.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  locus-redis:
+    image: redis:8.4.0-alpine
+    container_name: locus-redis
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    logging: *logging
+
+  locus-rabbitmq:
+    image: rabbitmq:4-management
+    container_name: locus-rabbitmq
+    hostname: locus-rabbit-node
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  locus-elasticsearch:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile-es
+    container_name: locus-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - ES_JAVA_OPTS=-Xms${ES_HEAP:-1g} -Xmx${ES_HEAP:-1g}
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs http://localhost:9200/_cluster/health || exit 1']
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+  elasticsearch_data:

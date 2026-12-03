@@ -73,6 +73,26 @@ describe('FcmService 테스트', () => {
     jest.clearAllMocks();
   });
 
+  describe('Firebase 설정이 없을 때', () => {
+    test('전송하지 않고 빈 재시도 목록을 반환해야 한다', async () => {
+      const module: TestingModule = await Test.createTestingModule({
+        providers: [
+          FcmService,
+          { provide: NotificationService, useValue: mockNotificationService },
+          { provide: FIREBASE_PROVIDER, useValue: null },
+        ],
+      }).compile();
+      const disabled = module.get<FcmService>(FcmService);
+
+      const result = await disabled.sendDailyReminderBatch(
+        mockNotificationDatas,
+      );
+
+      expect(result).toEqual([]);
+      expect(mockSendEachForMulticast).not.toHaveBeenCalled();
+    });
+  });
+
   describe('sendDailyReminderBatch', () => {
     describe('성공 케이스', () => {
       test('모든 사용자에게 알림을 성공적으로 전송한다', async () => {

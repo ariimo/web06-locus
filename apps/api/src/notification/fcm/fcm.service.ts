@@ -16,13 +16,18 @@ export class FcmService {
 
   constructor(
     private readonly notificationService: NotificationService,
-    @Inject(FIREBASE_PROVIDER) private firebaseAdmin: admin.app.App,
+    @Inject(FIREBASE_PROVIDER) private firebaseAdmin: admin.app.App | null,
   ) {}
 
   // 여러 사용자에게 배치 데일리 알림 전송
   async sendDailyReminderBatch(
     notifyDatas: NotificationData[],
   ): Promise<NotificationData[]> {
+    if (!this.firebaseAdmin) {
+      this.logger.warn('Firebase 설정이 없어 푸시 알림을 보내지 않습니다.');
+      return [];
+    }
+
     // FCM 배치 전송
     const tokens = notifyDatas.map((n) => n.token);
     this.logger.log(`[DEBUG] FCM 전송 시작 - 토큰 개수: ${tokens.length}`);
@@ -63,7 +68,7 @@ export class FcmService {
       token,
       ...messagePayload,
     };
-    return this.firebaseAdmin.messaging().send(message);
+    return this.getMessaging().send(message);
   }
 
   /**
@@ -78,13 +83,18 @@ export class FcmService {
       tokens,
       ...messagePayload,
     };
-    const result = await this.firebaseAdmin
-      .messaging()
-      .sendEachForMulticast(message);
+    const result = await this.getMessaging().sendEachForMulticast(message);
     this.logger.log(
       `[FCM] 전송 완료. 성공: ${result.successCount}, 실패: ${result.failureCount}`,
     );
     return result;
+  }
+
+  private getMessaging(): admin.messaging.Messaging {
+    if (!this.firebaseAdmin) {
+      throw new Error('Firebase가 설정되지 않았습니다.');
+    }
+    return this.firebaseAdmin.messaging();
   }
 
   private buildDailyReminderContent(): BaseMessage {
