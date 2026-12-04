@@ -39,6 +39,7 @@ import type {
 } from '@/shared/types';
 import { formatDateShort } from '@/shared/utils/dateUtils';
 import { logger } from '@sentry/react';
+import { RecordTagThumbnail } from '@/shared/ui/record/RecordTagThumbnail';
 
 export function DesktopSidebar({
   searchValue = '',
@@ -572,6 +573,8 @@ function RecordCard({
 
   // 이미지 URL 우선순위: 첫 번째 Blob URL → imageUrl → Placeholder
   const imageSrc = blobUrls[0] ?? record.imageUrl ?? RECORD_PLACEHOLDER_IMAGE;
+  // 사진이 없으면 기본 이미지 대신 태그로 만든 썸네일을 보여준다
+  const hasImage = imageSrc !== RECORD_PLACEHOLDER_IMAGE;
 
   return (
     <button
@@ -590,7 +593,18 @@ function RecordCard({
       <div className="flex gap-5 items-center">
         {/* 이미지 썸네일 - 없으면 기본 이미지 */}
         <div className="w-24 h-24 flex justify-center items-center rounded-[20px] overflow-hidden shrink-0 relative">
-          {!imageError ? (
+          {!hasImage ? (
+            <>
+              <RecordTagThumbnail tags={record.tags} />
+              {isConnectionMode && !isSource && (
+                <div className="absolute inset-0 bg-orange-600/10 flex items-center justify-center">
+                  <div className="bg-white rounded-full p-2 shadow-sm border border-gray-200">
+                    <LinkIcon className="w-5 h-5 text-[#FE8916]" />
+                  </div>
+                </div>
+              )}
+            </>
+          ) : !imageError ? (
             <>
               {imageLoading && <ImageSkeleton className="absolute inset-0" />}
               <img

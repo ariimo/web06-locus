@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, type ReactNode } from 'react';
 import { ImageWithFallback } from '@/shared/ui/image';
 import { RECORD_PLACEHOLDER_IMAGE } from '@/shared/constants/record';
 import { useBlobPreviewStore } from '@/features/record/domain/blobPreviewStore';
@@ -9,6 +9,8 @@ interface RecordImageProps {
   image?: Image;
   alt: string;
   className?: string;
+  /** 사진이 없을 때 기본 이미지 대신 보여줄 내용 */
+  fallback?: ReactNode;
 }
 
 /**
@@ -30,6 +32,7 @@ export function RecordImage({
   image,
   alt,
   className,
+  fallback,
 }: RecordImageProps) {
   // Store에서 첫 번째 Blob URL 조회 (단일 이미지 썸네일용)
   const getBlobUrls = useBlobPreviewStore((state) => state.getBlobUrls);
@@ -62,6 +65,10 @@ export function RecordImage({
       cleanup(recordId);
     }
   }, [cachedBlobUrl, image?.thumbnail?.url, recordId]);
+
+  if (fallback && imgSrc === RECORD_PLACEHOLDER_IMAGE) {
+    return <>{fallback}</>;
+  }
 
   return <ImageWithFallback src={imgSrc} alt={alt} className={className} />;
 }
