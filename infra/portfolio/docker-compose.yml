@@ -36,6 +36,9 @@ services:
       args:
         - VITE_NAVER_CLIENT_ID=${NAVER_MAP_CLIENT_ID}
         - VITE_API_BASE_URL=/api
+        # 데모는 누가 접속해도 기록이 있는 서울에서 시작한다
+        - VITE_MAP_START_CENTER=${MAP_START_CENTER:-37.5560,126.9750}
+        - VITE_MAP_START_ZOOM=${MAP_START_ZOOM:-12}
     container_name: locus-nginx
     depends_on:
       - locus-api

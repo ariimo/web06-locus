@@ -14,6 +14,9 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MESSAGING_SENDER_ID?: string;
   readonly VITE_FIREBASE_APP_ID?: string;
   readonly VITE_FCM_VAPID_KEY?: string;
+  /** 지도 시작 위치 "위도,경도" (예: 데모 배포). 없으면 내 위치에서 시작 */
+  readonly VITE_MAP_START_CENTER?: string;
+  readonly VITE_MAP_START_ZOOM?: string;
 }
 
 interface ImportMeta {
