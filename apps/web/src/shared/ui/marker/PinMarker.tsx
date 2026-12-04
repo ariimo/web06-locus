@@ -42,8 +42,13 @@ export default function PinMarker({
     // 보라색/클러스터 핀 hover 시 살짝 반응 (데스크톱 전용)
     if (isRecordHovered) classes.push('pin-purple-hover');
 
+    // 연결선이 보이는 동안의 강조
+    if (pin.emphasis === 'focus') classes.push('pin-focus');
+    if (pin.emphasis === 'connected') classes.push('pin-connected');
+    if (pin.emphasis === 'dimmed') classes.push('pin-dimmed');
+
     return classes.join(' ');
-  }, [isCurrent, isRecord, isCluster, isHovered, isSelected]);
+  }, [isCurrent, isRecord, isCluster, isHovered, isSelected, pin.emphasis]);
 
   return (
     <div

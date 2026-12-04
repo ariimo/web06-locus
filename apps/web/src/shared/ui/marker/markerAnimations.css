@@ -176,3 +176,41 @@
     opacity: 0;
   }
 }
+
+/* =========================
+   선택·연결 강조
+   - 선택한 기록(기준 기록): 가장 진하게 + lift
+   - 연결된 기록: 조금 진하게
+   - 나머지: 흐리게 (연결선이 보이는 동안만)
+========================= */
+
+.pin-pulse-wrap {
+  transition:
+    transform 160ms ease,
+    filter 200ms ease;
+}
+
+.pin-purple-selected .pin-pulse-wrap,
+.pin-focus .pin-pulse-wrap {
+  transform: scale(1.06);
+  filter: saturate(1.6) brightness(0.8)
+    drop-shadow(0 6px 12px rgba(91, 33, 182, 0.45));
+}
+
+.pin-focus .pin-motion-wrap {
+  animation: pinLift 180ms ease-in-out 1;
+  animation-fill-mode: forwards;
+}
+
+.pin-connected .pin-pulse-wrap {
+  filter: saturate(1.35) brightness(0.88)
+    drop-shadow(0 3px 8px rgba(124, 58, 237, 0.35));
+}
+
+.pin-dimmed {
+  opacity: 0.45;
+}
+
+.pin-dimmed .pin-pulse-wrap {
+  filter: grayscale(0.4);
+}

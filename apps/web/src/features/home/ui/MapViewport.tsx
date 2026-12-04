@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import type { MapViewportProps } from '@features/home/types/mapViewport';
-import type { PinMarkerData } from '@/shared/types/marker';
+import type { PinEmphasis, PinMarkerData } from '@/shared/types/marker';
 import { PinOverlay } from '@/infra/map/marker';
 import DraggablePinOverlay from '@/infra/map/marker/DraggablePinOverlay';
 import RecordCreateBottomSheet from './RecordCreateBottomSheet';
@@ -16,6 +16,11 @@ import type {
 } from '@/features/record/types';
 import { useRecordGraph } from '@/features/connection/hooks/useRecordGraph';
 import { buildGraphFromStoredConnections } from '@/infra/storage/connectionStorage';
+import {
+  resolveConnectionView,
+  type ConnectionGraph,
+  type ConnectionView,
+} from '../utils/connectionView';
 import type { Coordinates } from '@/features/record/types';
 import { useGetRecordsByBounds } from '@/features/record/hooks/useGetRecordsByBounds';
 import { useGetRecordDetail } from '@/features/record/hooks/useGetRecordDetail';
@@ -430,123 +435,100 @@ export default function MapViewport({
     },
   );
 
-  // 그래프 데이터가 변경되면 연결선 그리기
-  // API 실패 시 localStorage의 연결 정보 사용
-  useEffect(() => {
+  // 연결선을 그릴 그래프 (API 실패 시 localStorage의 연결 정보 사용)
+  const connectionGraph = useMemo<ConnectionGraph | null>(() => {
+    if (!showConnectionLinesForRecordId) return null;
+    if (graphData?.data) {
+      return {
+        nodes: graphData.data.nodes.map((node) => ({
+          publicId: node.publicId,
+          location: node.location,
+        })),
+        edges: graphData.data.edges.map((edge) => ({
+          fromRecordPublicId: edge.fromRecordPublicId,
+          toRecordPublicId: edge.toRecordPublicId,
+        })),
+      };
+    }
+    if (isGraphError) {
+      return buildGraphFromStoredConnections(showConnectionLinesForRecordId);
+    }
+    return null;
+  }, [graphData, isGraphError, showConnectionLinesForRecordId]);
+
+  // 연결 그래프를 지금 화면의 핀(묶음 핀 포함) 기준으로 바꾼다.
+  // allPins는 줌에 따라 다시 묶이므로, 줌이 바뀌면 연결선과 강조도 핀을 따라간다.
+  const connectionView = useMemo<ConnectionView | null>(() => {
     if (
-      !isMapLoaded ||
-      !mapInstanceRef.current ||
-      !showConnectionLinesForRecordId
+      !showConnectionLinesForRecordId ||
+      !connectionGraph ||
+      connectionGraph.nodes.length === 0
     ) {
+      return null;
+    }
+    return resolveConnectionView(
+      connectionGraph,
+      allPins,
+      clusterDataMap,
+      showConnectionLinesForRecordId,
+    );
+  }, [
+    connectionGraph,
+    allPins,
+    clusterDataMap,
+    showConnectionLinesForRecordId,
+  ]);
+
+  // 연결선 그리기: 선택을 해제할 때까지 유지한다
+  useEffect(() => {
+    if (!isMapLoaded || !mapInstanceRef.current || !connectionView) {
       return;
     }
 
     const map = mapInstanceRef.current;
+    const polylines = connectionView.segments.map(
+      (segment) =>
+        new naver.maps.Polyline({
+          map,
+          path: [
+            new naver.maps.LatLng(segment.from.lat, segment.from.lng),
+            new naver.maps.LatLng(segment.to.lat, segment.to.lng),
+          ],
+          strokeColor: '#7C3AED',
+          strokeWeight: 3,
+          strokeOpacity: 0.8,
+          strokeStyle: 'shortdash',
+          strokeLineCap: 'round',
+          strokeLineJoin: 'round',
+          zIndex: 0,
+        }),
+    );
+    polylinesRef.current = polylines;
 
-    // 기존 연결선 제거
-    polylinesRef.current.forEach((polyline) => {
-      polyline.setMap(null);
-    });
-    polylinesRef.current = [];
-
-    // 그래프 데이터 결정: API 성공 시 사용, 실패 시 localStorage 사용
-    const drawGraph = () => {
-      let graphToUse: {
-        nodes: {
-          publicId: string;
-          location: { latitude: number; longitude: number };
-        }[];
-        edges: { fromRecordPublicId: string; toRecordPublicId: string }[];
-      } | null = null;
-
-      if (graphData?.data) {
-        // API 성공 시 API 데이터 사용
-        graphToUse = {
-          nodes: graphData.data.nodes.map((node) => ({
-            publicId: node.publicId,
-            location: node.location,
-          })),
-          edges: graphData.data.edges.map((edge) => ({
-            fromRecordPublicId: edge.fromRecordPublicId,
-            toRecordPublicId: edge.toRecordPublicId,
-          })),
-        };
-      } else if (isGraphError) {
-        // API 실패 시 localStorage에서 그래프 구성
-        graphToUse = buildGraphFromStoredConnections(
-          showConnectionLinesForRecordId,
-        );
-      }
-
-      if (!graphToUse || graphToUse.nodes.length === 0) {
-        return;
-      }
-
-      // 노드 위치 맵 생성 (allPins에서 위치 찾기)
-      const nodeMap = new Map<string, naver.maps.LatLng>();
-      graphToUse.nodes.forEach((node) => {
-        // allPins에서 해당 publicId의 핀 찾기
-        const pin = allPins.find((p) => String(p.id) === node.publicId);
-        if (pin) {
-          nodeMap.set(
-            node.publicId,
-            new naver.maps.LatLng(pin.position.lat, pin.position.lng),
-          );
-        } else {
-          // API에서 받은 위치 정보 사용
-          nodeMap.set(
-            node.publicId,
-            new naver.maps.LatLng(
-              node.location.latitude,
-              node.location.longitude,
-            ),
-          );
-        }
-      });
-
-      // 엣지를 연결선으로 그리기
-      graphToUse.edges.forEach((edge) => {
-        const fromPos = nodeMap.get(edge.fromRecordPublicId);
-        const toPos = nodeMap.get(edge.toRecordPublicId);
-
-        if (fromPos && toPos) {
-          const polyline = new naver.maps.Polyline({
-            map,
-            path: [fromPos, toPos],
-            strokeColor: '#6366f1',
-            strokeWeight: 3,
-            strokeOpacity: 0.5,
-            strokeStyle: 'shortdash',
-            strokeLineCap: 'round',
-            strokeLineJoin: 'round',
-            zIndex: 0,
-          });
-          polylinesRef.current.push(polyline);
-
-          setTimeout(() => {
-            polyline.setMap(null);
-          }, 5000);
-        }
-      });
-    };
-
-    drawGraph();
-
-    // 정리 함수
     return () => {
-      polylinesRef.current.forEach((polyline) => {
+      polylines.forEach((polyline) => {
         polyline.setMap(null);
       });
       polylinesRef.current = [];
     };
-  }, [
-    graphData,
-    isGraphError,
-    showConnectionLinesForRecordId,
-    isMapLoaded,
-    mapInstanceRef,
-    allPins,
-  ]);
+  }, [connectionView, isMapLoaded, mapInstanceRef]);
+
+  // 연결선이 보이는 동안: 기준 기록은 가장 진하게, 연결된 기록은 진하게, 나머지는 흐리게
+  const displayPins = useMemo<PinMarkerData[]>(() => {
+    if (!connectionView || connectionView.segments.length === 0) {
+      return allPins;
+    }
+    return allPins.map((pin) => {
+      const pinId = String(pin.id);
+      const emphasis: PinEmphasis =
+        pinId === connectionView.focusPinId
+          ? 'focus'
+          : connectionView.connectedPinIds.has(pinId)
+            ? 'connected'
+            : 'dimmed';
+      return { ...pin, emphasis };
+    });
+  }, [allPins, connectionView]);
 
   // 지도 클릭 이벤트: 다른 곳 클릭 시 연결선 제거 또는 기록 생성 바텀시트 열기
   useEffect(() => {
@@ -1235,7 +1217,7 @@ export default function MapViewport({
         {/* 지도에 고정된 핀 마커들 (기록 핀) */}
         {isMapLoaded &&
           mapInstanceRef.current &&
-          allPins.map((pin) => (
+          displayPins.map((pin) => (
             <PinOverlay
               key={pin.id}
               map={mapInstanceRef.current!}
