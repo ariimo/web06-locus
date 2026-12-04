@@ -22,6 +22,8 @@ interface ImportMetaEnv {
   readonly VITE_DEMO_PASSWORD?: string;
   /** 'off'면 지도 장소 검색을 숨긴다 (네이버 검색 API 키가 없는 배포) */
   readonly VITE_PLACE_SEARCH?: string;
+  /** 사이트 주소 (예: https://locus.io.kr). 링크 미리보기 태그에 쓴다 */
+  readonly VITE_SITE_URL?: string;
 }
 
 interface ImportMeta {

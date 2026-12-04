@@ -23,6 +23,8 @@ ARG VITE_DEMO_EMAIL
 ARG VITE_DEMO_PASSWORD
 # 'off'면 지도 장소 검색을 숨긴다 (선택)
 ARG VITE_PLACE_SEARCH
+# 사이트 주소 (링크 미리보기용, 선택)
+ARG VITE_SITE_URL
 
 # 빌드 명령 실행 직전에 .env 파일을 강제로 생성
 RUN echo "VITE_NAVER_CLIENT_ID=$VITE_NAVER_CLIENT_ID" > apps/web/.env.production && \
@@ -39,7 +41,8 @@ RUN echo "VITE_NAVER_CLIENT_ID=$VITE_NAVER_CLIENT_ID" > apps/web/.env.production
     echo "VITE_MAP_START_ZOOM=$VITE_MAP_START_ZOOM" >> apps/web/.env.production && \
     echo "VITE_DEMO_EMAIL=$VITE_DEMO_EMAIL" >> apps/web/.env.production && \
     echo "VITE_DEMO_PASSWORD=$VITE_DEMO_PASSWORD" >> apps/web/.env.production && \
-    echo "VITE_PLACE_SEARCH=$VITE_PLACE_SEARCH" >> apps/web/.env.production
+    echo "VITE_PLACE_SEARCH=$VITE_PLACE_SEARCH" >> apps/web/.env.production && \
+    echo "VITE_SITE_URL=$VITE_SITE_URL" >> apps/web/.env.production
 
 RUN pnpm turbo run build --filter=@locus/web
 
