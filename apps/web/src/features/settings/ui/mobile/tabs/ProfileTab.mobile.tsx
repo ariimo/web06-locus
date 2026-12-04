@@ -8,6 +8,7 @@ import { LogoutIcon } from '@/shared/ui/icons/LogoutIcon';
 import { BellIconMobile } from '@/shared/ui/icons/BellIconMobile';
 import { TagIcon } from '@/shared/ui/icons/TagIcon';
 import type { ProfileTabProps } from '@features/settings/types';
+import { IS_DEMO } from '@/infra/demo/demoConfig';
 
 interface ProfileTabMobileProps extends ProfileTabProps {
   onBack: () => void;
@@ -109,18 +110,21 @@ export function ProfileTabMobile({
             />
           </div>
         </section>
-        <section className="p-7 pb-0">
-          <h3 className="mb-4 font-['Inter:Bold',sans-serif] text-[12px] font-bold tracking-[1.5px] text-[#99a1af] uppercase">
-            Notifications
-          </h3>
-          <MenuButton
-            icon={<BellIconMobile className="size-5" />}
-            label="알림 설정"
-            onClick={onNavigateToNotifications}
-            iconBgColor="bg-blue-50"
-            iconTextColor="text-[#60a5fa]"
-          />
-        </section>
+        {/* 데모에서는 푸시 알림을 쓰지 않으므로 알림 설정을 숨긴다 */}
+        {!IS_DEMO && (
+          <section className="p-7 pb-0">
+            <h3 className="mb-4 font-['Inter:Bold',sans-serif] text-[12px] font-bold tracking-[1.5px] text-[#99a1af] uppercase">
+              Notifications
+            </h3>
+            <MenuButton
+              icon={<BellIconMobile className="size-5" />}
+              label="알림 설정"
+              onClick={onNavigateToNotifications}
+              iconBgColor="bg-blue-50"
+              iconTextColor="text-[#60a5fa]"
+            />
+          </section>
+        )}
         <section className="p-7">
           <h3 className="mb-4 font-['Inter:Bold',sans-serif] text-[12px] font-bold tracking-[1.5px] text-[#99a1af] uppercase">
             Management

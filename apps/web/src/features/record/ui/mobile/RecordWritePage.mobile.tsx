@@ -13,6 +13,8 @@ import {
   FormInputField,
 } from '@/shared/ui/form';
 import ImageSelectBottomSheet from '../ImageSelectBottomSheet';
+import { IS_DEMO } from '@/infra/demo/demoConfig';
+import DemoUnavailableNotice from '@/features/demo/ui/DemoUnavailableNotice';
 import RecordSummaryBottomSheet from '../RecordSummaryBottomSheet';
 import { useRecordForm } from '../hook/useRecordForm';
 import { useRecordMap } from '../hook/useRecordMap';
@@ -458,17 +460,21 @@ function RecordWriteForm({
           required
         />
 
-        {/* 이미지 섹션 */}
-        <ImageUploadButton
-          label="이미지"
-          onFilesSelected={onFilesSelected}
-          selectedImages={selectedImages}
-          previewUrls={previewUrls}
-          onRemoveImage={onRemoveImage}
-          isCompressing={isCompressing}
-          disabled={isSaving}
-          onMobileAddClick={onMobileAddClick}
-        />
+        {/* 이미지 섹션 (데모에서는 사진 업로드를 쓰지 않는다) */}
+        {IS_DEMO ? (
+          <DemoUnavailableNotice message="사진 업로드는 데모에서 꺼져 있어요." />
+        ) : (
+          <ImageUploadButton
+            label="이미지"
+            onFilesSelected={onFilesSelected}
+            selectedImages={selectedImages}
+            previewUrls={previewUrls}
+            onRemoveImage={onRemoveImage}
+            isCompressing={isCompressing}
+            disabled={isSaving}
+            onMobileAddClick={onMobileAddClick}
+          />
+        )}
 
         {/* 태그 섹션 */}
         <FormSection title="태그">

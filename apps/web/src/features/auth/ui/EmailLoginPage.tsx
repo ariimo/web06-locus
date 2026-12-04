@@ -7,6 +7,7 @@ import { FormInputField } from '@/shared/ui/form';
 import { SocialLoginButton } from '@/shared/ui/button';
 import { ToastErrorMessage } from '@/shared/ui/alert';
 import { AuthPageHeader } from '@/shared/ui/header';
+import { IS_DEMO } from '@/infra/demo/demoConfig';
 
 export default function EmailLoginPage() {
   const navigate = useNavigate();
@@ -73,12 +74,14 @@ export default function EmailLoginPage() {
               >
                 비밀번호
               </label>
-              <button
-                type="button"
-                className="text-xs text-gray-500 hover:text-gray-700"
-              >
-                비밀번호를 잊으셨나요?
-              </button>
+              {!IS_DEMO && (
+                <button
+                  type="button"
+                  className="text-xs text-gray-500 hover:text-gray-700"
+                >
+                  비밀번호를 잊으셨나요?
+                </button>
+              )}
             </div>
             <FormInputField
               id="password"
@@ -105,17 +108,24 @@ export default function EmailLoginPage() {
           </button>
         </form>
 
-        <Separator />
+        {/* 데모에서는 소셜 로그인과 회원가입(메일 인증)을 쓰지 않는다 */}
+        {!IS_DEMO && (
+          <>
+            <Separator />
 
-        {/* 소셜 로그인 버튼 */}
-        <SocialLoginButton
-          onClick={() => {
-            void navigate(ROUTES.LOGIN);
-          }}
-        />
+            {/* 소셜 로그인 버튼 */}
+            <SocialLoginButton
+              onClick={() => {
+                void navigate(ROUTES.LOGIN);
+              }}
+            />
+          </>
+        )}
 
         {/* 회원가입 링크 */}
-        <div className="text-center text-sm text-gray-600">
+        <div
+          className={IS_DEMO ? 'hidden' : 'text-center text-sm text-gray-600'}
+        >
           계정이 없으신가요?{' '}
           <button
             type="button"
