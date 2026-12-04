@@ -1,6 +1,7 @@
 import { MainMapPageMobile } from './mobile/MainMapPage.mobile';
 import { MainMapPageDesktop } from './desktop/MainMapPage.desktop';
 import { useDeviceType } from '@/shared/hooks/useDeviceType';
+import DemoGuide from '@/features/demo/ui/DemoGuide';
 
 /**
  * MainMapPage 진입점
@@ -9,5 +10,10 @@ import { useDeviceType } from '@/shared/hooks/useDeviceType';
 export default function MainMapPage() {
   const { isMobile } = useDeviceType();
 
-  return isMobile ? <MainMapPageMobile /> : <MainMapPageDesktop />;
+  return (
+    <>
+      {isMobile ? <MainMapPageMobile /> : <MainMapPageDesktop />}
+      <DemoGuide />
+    </>
+  );
 }

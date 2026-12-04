@@ -39,6 +39,9 @@ services:
         # 데모는 누가 접속해도 기록이 있는 서울에서 시작한다
         - VITE_MAP_START_CENTER=${MAP_START_CENTER:-37.5560,126.9750}
         - VITE_MAP_START_ZOOM=${MAP_START_ZOOM:-12}
+        # 로그인 화면의 데모 로그인 버튼과 둘러보기 안내에 쓴다 (공개되는 값)
+        - VITE_DEMO_EMAIL=${DEMO_EMAIL}
+        - VITE_DEMO_PASSWORD=${DEMO_PASSWORD}
     container_name: locus-nginx
     depends_on:
       - locus-api

@@ -58,7 +58,8 @@ docker compose up -d
 docker compose exec locus-api pnpm --filter @locus/api db:seed:portfolio
 ```
 
-`https://<도메인>`에 접속해 `.env`의 `DEMO_EMAIL`, `DEMO_PASSWORD`로 로그인해요.
+`https://<도메인>`에 접속하면 로그인 화면에 **데모 계정으로 둘러보기** 버튼이 보여요.
+로그인하면 처음 한 번 둘러보기 안내가 뜨고, 이후에는 오른쪽 아래 **데모 안내** 버튼으로 다시 열 수 있어요.
 인증서는 처음 접속할 때 발급되므로, 도메인 연결과 80·443 포트가 열려 있어야 해요.
 
 ## 4. 코드 업데이트

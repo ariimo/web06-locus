@@ -17,6 +17,9 @@ interface ImportMetaEnv {
   /** 지도 시작 위치 "위도,경도" (예: 데모 배포). 없으면 내 위치에서 시작 */
   readonly VITE_MAP_START_CENTER?: string;
   readonly VITE_MAP_START_ZOOM?: string;
+  /** 포트폴리오 데모 계정. 둘 다 있으면 데모 안내와 데모 로그인이 보인다 */
+  readonly VITE_DEMO_EMAIL?: string;
+  readonly VITE_DEMO_PASSWORD?: string;
 }
 
 interface ImportMeta {
