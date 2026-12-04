@@ -58,8 +58,24 @@ docker compose up -d
 docker compose exec locus-api pnpm --filter @locus/api db:seed:portfolio
 ```
 
-`https://<도메인>`에 접속해 `.env`의 `DEMO_EMAIL`, `DEMO_PASSWORD`로 로그인해요.
+`https://<도메인>`에 접속하면 로그인 화면에 **데모 계정으로 둘러보기** 버튼이 보여요.
+로그인하면 처음 한 번 둘러보기 안내가 뜨고, 이후에는 오른쪽 아래 **데모 안내** 버튼으로 다시 열 수 있어요.
 인증서는 처음 접속할 때 발급되므로, 도메인 연결과 80·443 포트가 열려 있어야 해요.
+
+## 데모 데이터 초기화
+
+모두가 같은 데모 계정을 쓰므로 기록이 바뀔 수 있어요. 데모 기록을 지우고 처음 상태로 다시 만들어요.
+기록 날짜는 실행한 날을 기준으로 다시 정해져요.
+
+```bash
+docker compose exec -e DEMO_RESET=1 locus-api pnpm --filter @locus/api db:seed:portfolio
+```
+
+매일 새벽 4시에 자동으로 초기화하려면 `crontab -e`에 추가해요. (경로는 서버에 맞게)
+
+```bash
+0 4 * * * cd /root/web06-locus/infra/portfolio && docker compose exec -T -e DEMO_RESET=1 locus-api pnpm --filter @locus/api db:seed:portfolio >> /var/log/locus-demo-reset.log 2>&1
+```
 
 ## 4. 코드 업데이트
 

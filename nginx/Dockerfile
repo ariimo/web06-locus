@@ -15,6 +15,12 @@ ARG VITE_FIREBASE_STORAGE_BUCKET
 ARG VITE_FIREBASE_MESSAGING_SENDER_ID
 ARG VITE_FIREBASE_APP_ID
 ARG VITE_FCM_VAPID_KEY
+# 지도 시작 위치 (선택, 데모 배포용)
+ARG VITE_MAP_START_CENTER
+ARG VITE_MAP_START_ZOOM
+# 포트폴리오 데모 계정 (선택)
+ARG VITE_DEMO_EMAIL
+ARG VITE_DEMO_PASSWORD
 
 # 빌드 명령 실행 직전에 .env 파일을 강제로 생성
 RUN echo "VITE_NAVER_CLIENT_ID=$VITE_NAVER_CLIENT_ID" > apps/web/.env.production && \
@@ -26,7 +32,11 @@ RUN echo "VITE_NAVER_CLIENT_ID=$VITE_NAVER_CLIENT_ID" > apps/web/.env.production
     echo "VITE_FIREBASE_PROJECT_ID=$VITE_FIREBASE_PROJECT_ID" >> apps/web/.env.production && \
     echo "VITE_FIREBASE_STORAGE_BUCKET=$VITE_FIREBASE_STORAGE_BUCKET" >> apps/web/.env.production && \
     echo "VITE_FIREBASE_MESSAGING_SENDER_ID=$VITE_FIREBASE_MESSAGING_SENDER_ID" >> apps/web/.env.production && \
-    echo "VITE_FIREBASE_APP_ID=$VITE_FIREBASE_APP_ID" >> apps/web/.env.production
+    echo "VITE_FIREBASE_APP_ID=$VITE_FIREBASE_APP_ID" >> apps/web/.env.production && \
+    echo "VITE_MAP_START_CENTER=$VITE_MAP_START_CENTER" >> apps/web/.env.production && \
+    echo "VITE_MAP_START_ZOOM=$VITE_MAP_START_ZOOM" >> apps/web/.env.production && \
+    echo "VITE_DEMO_EMAIL=$VITE_DEMO_EMAIL" >> apps/web/.env.production && \
+    echo "VITE_DEMO_PASSWORD=$VITE_DEMO_PASSWORD" >> apps/web/.env.production
 
 RUN pnpm turbo run build --filter=@locus/web
 

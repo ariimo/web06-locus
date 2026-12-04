@@ -34,6 +34,7 @@ import {
   saveMapState,
   type MapState,
 } from '@/infra/storage/mapStateStorage';
+import { MAP_START_POSITION } from '@/infra/map/mapStartPosition';
 import { extractTagNames } from '@/shared/utils/tagUtils';
 import { useDuckScenario } from '@/shared/hooks/useDuckScenario';
 import { useDuckCommentsStore } from '@/features/home/domain/duckCommentsStore';
@@ -119,7 +120,9 @@ export default function MapViewport({
     longitude,
   } = useMapInstance({
     useGeolocation: true,
-    zoom: savedMapState?.zoom ?? 13,
+    zoom: savedMapState?.zoom ?? MAP_START_POSITION?.zoom ?? 13,
+    // 시작 위치가 설정돼 있으면(데모 배포) 저장된 위치가 없을 때 내 위치 대신 그곳에서 시작한다.
+    initialCoordinates: savedMapState ? undefined : MAP_START_POSITION?.center,
     defaultCenter: savedMapState
       ? { lat: savedMapState.center.lat, lng: savedMapState.center.lng }
       : undefined,
@@ -127,7 +130,8 @@ export default function MapViewport({
     zoomControlOptions: {
       position: 1, // naver.maps.Position.TOP_RIGHT
     },
-    autoCenterToGeolocation: !savedMapState, // 저장된 상태가 있으면 자동 중심 이동 비활성화
+    // 저장된 상태나 시작 위치가 있으면 내 위치로 자동 이동하지 않는다
+    autoCenterToGeolocation: !savedMapState && !MAP_START_POSITION,
     onMapReady: () => {
       void refreshDuckComments();
     },

@@ -4,6 +4,8 @@ import { handleOAuthLogin } from '../data/oauthLogin';
 import { ROUTES } from '@/router/routes';
 import { AuthPageHeader } from '@/shared/ui/header';
 import { useAuthStore } from '../domain/authStore';
+import { DEMO_ACCOUNT } from '@/infra/demo/demoConfig';
+import DemoLoginCard from '@/features/demo/ui/DemoLoginCard';
 
 function OAuthLoginSection() {
   return (
@@ -33,6 +35,8 @@ export default function OAuthLoginPage() {
       <div className="w-full max-w-md space-y-6 sm:space-y-8">
         <AuthPageHeader subtitle="기억을 장소로 기록하고, 연결하다" />
 
+        {DEMO_ACCOUNT && <DemoLoginCard account={DEMO_ACCOUNT} />}
+
         {/* 개발 환경에서만 테스트 로그인 버튼 표시 */}
         {import.meta.env.DEV && (
           <button
@@ -55,10 +59,11 @@ export default function OAuthLoginPage() {
           <span>이메일로 시작하기</span>
         </button>
 
-        <OAuthLoginSection />
+        {/* 데모 배포에서는 소셜 로그인을 쓰지 않는다 */}
+        {!DEMO_ACCOUNT && <OAuthLoginSection />}
 
         {/* OAuth Login Buttons */}
-        <div className="space-y-2.5 sm:space-y-3">
+        <div className={DEMO_ACCOUNT ? 'hidden' : 'space-y-2.5 sm:space-y-3'}>
           <OAuthLoginButton
             provider="google"
             onClick={() => {

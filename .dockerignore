@@ -4,6 +4,9 @@
 .git
 **/node_modules
 **/dist
+**/dist-types
+**/.cache
+**/*.tsbuildinfo
 **/.turbo
 **/coverage
 **/.env
