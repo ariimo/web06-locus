@@ -6,6 +6,7 @@ import { LogoutIcon } from '@/shared/ui/icons/LogoutIcon';
 import { ChevronLeftIcon } from '@/shared/ui/icons/ChevronLeftIcon';
 import type { SettingsSidebarProps, SettingsTab } from '../../types';
 import type React from 'react';
+import { IS_DEMO } from '@/infra/demo/demoConfig';
 
 const menuItems: {
   id: SettingsTab;
@@ -62,32 +63,35 @@ export function SettingsSidebar({
         <p className="px-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">
           Account Settings
         </p>
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => onTabChange(item.id)}
-            className={`w-full flex items-center gap-3 px-4 py-4 rounded-2xl transition-all group ${
-              activeTab === item.id
-                ? 'bg-white text-[#FE8916] shadow-sm shadow-orange-50/50 ring-1 ring-gray-100 font-bold'
-                : 'text-gray-500 hover:bg-white/50 hover:text-gray-900'
-            }`}
-          >
-            <item.icon
-              className={`w-5 h-5 ${
+        {/* 데모에서는 푸시 알림을 쓰지 않으므로 알림 설정을 숨긴다 */}
+        {menuItems
+          .filter((item) => !(IS_DEMO && item.id === 'notifications'))
+          .map((item) => (
+            <button
+              key={item.id}
+              onClick={() => onTabChange(item.id)}
+              className={`w-full flex items-center gap-3 px-4 py-4 rounded-2xl transition-all group ${
                 activeTab === item.id
-                  ? 'text-[#FE8916]'
-                  : 'text-gray-400 group-hover:text-gray-600'
+                  ? 'bg-white text-[#FE8916] shadow-sm shadow-orange-50/50 ring-1 ring-gray-100 font-bold'
+                  : 'text-gray-500 hover:bg-white/50 hover:text-gray-900'
               }`}
-            />
-            <span className="text-sm">{item.label}</span>
-            {activeTab === item.id && (
-              <motion.div
-                layoutId="activeTab"
-                className="ml-auto w-1.5 h-1.5 rounded-full bg-[#FE8916]"
+            >
+              <item.icon
+                className={`w-5 h-5 ${
+                  activeTab === item.id
+                    ? 'text-[#FE8916]'
+                    : 'text-gray-400 group-hover:text-gray-600'
+                }`}
               />
-            )}
-          </button>
-        ))}
+              <span className="text-sm">{item.label}</span>
+              {activeTab === item.id && (
+                <motion.div
+                  layoutId="activeTab"
+                  className="ml-auto w-1.5 h-1.5 rounded-full bg-[#FE8916]"
+                />
+              )}
+            </button>
+          ))}
       </nav>
 
       <div className="p-8">

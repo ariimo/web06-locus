@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/domain/authStore';
 import { ROUTES } from './routes';
 import { useOnboardingCompleted } from '@/infra/storage/onboardingStorage';
+import { IS_DEMO } from '@/infra/demo/demoConfig';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -19,7 +20,8 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const location = useLocation();
   const navigate = useNavigate();
-  const isOnboardingCompleted = useOnboardingCompleted();
+  // 데모에서는 소개 슬라이드 대신 둘러보기 안내를 바로 보여준다 (소개는 안내에서 다시 볼 수 있다)
+  const isOnboardingCompleted = useOnboardingCompleted() || IS_DEMO;
 
   // 인증되었지만 온보딩이 완료되지 않은 경우 온보딩으로 리다이렉트
   useEffect(() => {

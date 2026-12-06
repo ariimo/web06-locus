@@ -8,6 +8,8 @@ import { ConfirmDialog } from '@/shared/ui/dialog';
 import type { RecordDetailPageProps } from '@/features/record/types';
 import { formatDateShort } from '@/shared/utils/dateUtils';
 import { RecordImageSlider } from '@/shared/ui/record';
+import { RecordTagThumbnail } from '@/shared/ui/record/RecordTagThumbnail';
+import { hasRecordImage } from '@/shared/utils/recordImageUtils';
 import { getDisplayTags } from '@/shared/utils/tagUtils';
 
 export function RecordDetailPageMobile({
@@ -56,6 +58,7 @@ export function RecordDetailPageMobile({
           imageUrls={imageUrls}
           description={description}
           title={title}
+          tags={tags}
         />
       </main>
 
@@ -203,14 +206,16 @@ function RecordContent({
   imageUrls,
   description,
   title,
+  tags,
 }: {
   imageUrl?: string;
   imageUrls?: string[];
   description: string;
   title: string;
+  tags: string[];
 }) {
   const hasSlider = (imageUrls?.length ?? 0) > 0;
-  const hasSingleImage = !hasSlider && imageUrl;
+  const hasSingleImage = !hasSlider && hasRecordImage(imageUrl);
 
   return (
     <div className="pb-10">
@@ -232,7 +237,13 @@ function RecordContent({
             />
           </div>
         </div>
-      ) : null}
+      ) : (
+        <div className="w-full mb-6 px-4">
+          <div className="w-full aspect-4/3 rounded-lg overflow-hidden">
+            <RecordTagThumbnail tags={tags} size="lg" />
+          </div>
+        </div>
+      )}
       <div className="px-4">
         <p className="text-base text-gray-700 leading-relaxed whitespace-pre-line">
           {description}

@@ -8,6 +8,21 @@
         <meta name="description" content="Locus - 생각이 태어난 장소를 기억하고, 그 생각으로 다시 돌아갈 수 있도록 돕는 공간 기반 기록 서비스" />
         <title>Locus</title>
 
+        <!-- 링크 미리보기 (이력서, 메신저 등). VITE_SITE_URL은 빌드 시 사이트 주소로 바뀐다 -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Locus" />
+        <meta property="og:title" content="Locus - 기억을 장소로 기록하고, 연결하다" />
+        <meta property="og:description" content="장소에 기억을 남기고, 같은 날의 기록을 이어 하루를 다시 걷는 공간 기반 기록 서비스" />
+        <meta property="og:url" content="%VITE_SITE_URL%/" />
+        <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:locale" content="ko_KR" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Locus - 기억을 장소로 기록하고, 연결하다" />
+        <meta name="twitter:description" content="장소에 기억을 남기고, 같은 날의 기록을 이어 하루를 다시 걷는 공간 기반 기록 서비스" />
+        <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
+
         <!-- 로딩 페이지 LCP 최적화를 위한 Critical CSS -->
         <style>
             /* 로딩 페이지를 위한 Critical CSS - 빠른 LCP를 위해 인라인으로 작성 */

@@ -31,6 +31,13 @@ export interface MapViewportProps {
     },
   ) => void;
   /**
+   * 데스크톱에서 제공 시: 사이드바에서 고른 기록.
+   * 값이 생기면 지도도 그 기록 기준으로 연결선·강조를 보여주고, 화면 밖이면 그 위치로 옮긴다.
+   */
+  selectedRecordId?: string | null;
+  /** 지도 빈 곳을 눌러 선택을 풀 때 호출 (사이드바의 선택 상태도 함께 풀기 위함) */
+  onSelectionClear?: () => void;
+  /**
    * 데스크톱 등에서 제공 시: 지도 빈 공간 클릭 시 RecordCreateBottomSheet 대신 렌더링되는 컴포넌트.
    * 위치 확인 모달 UI(예: LocationConfirmation)를 주입할 때 사용.
    */

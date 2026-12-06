@@ -2,6 +2,7 @@ import { LinkIcon } from '@/shared/ui/icons/LinkIcon';
 import { LocationIcon } from '@/shared/ui/icons/LocationIcon';
 import { ChevronRightIcon } from '@/shared/ui/icons/ChevronRightIcon';
 import { RecordImage } from './RecordImage';
+import { RecordTagThumbnail } from './RecordTagThumbnail';
 import type { RecordCardProps } from './RecordCard.types';
 import { formatDateShort } from '@/shared/utils/dateUtils';
 import { getDisplayTags } from '@/shared/utils/tagUtils';
@@ -36,6 +37,7 @@ export default function RecordCard({
           image={image}
           alt={title}
           className="w-full h-full object-cover"
+          fallback={<RecordTagThumbnail tags={tags} />}
         />
       </div>
 

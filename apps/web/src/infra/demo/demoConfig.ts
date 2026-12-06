@@ -15,3 +15,6 @@ export const DEMO_ACCOUNT: DemoAccount | null =
         password: import.meta.env.VITE_DEMO_PASSWORD,
       }
     : null;
+
+/** 데모 배포 여부. 데모에서 동작하지 않는 기능(사진, 회원가입, 알림 등)을 숨기는 데 쓴다 */
+export const IS_DEMO = DEMO_ACCOUNT !== null;

@@ -63,14 +63,16 @@ export default function AppHeaderNormalMode({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={onSearchClick}
-          aria-label="검색"
-          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-        >
-          <SearchIcon className="w-6 h-6 text-gray-700" />
-        </button>
+        {onSearchClick && (
+          <button
+            type="button"
+            onClick={onSearchClick}
+            aria-label="검색"
+            className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+          >
+            <SearchIcon className="w-6 h-6 text-gray-700" />
+          </button>
+        )}
 
         {onSettingsClick && (
           <button

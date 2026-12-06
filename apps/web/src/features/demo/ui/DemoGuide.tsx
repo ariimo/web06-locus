@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/router/routes';
 import { DEMO_ACCOUNT } from '@/infra/demo/demoConfig';
 import { DEMO_GUIDE_NOTICE, DEMO_GUIDE_STEPS } from '../constants/demoGuide';
 
@@ -19,6 +21,8 @@ const hasSeenGuide = () => {
  */
 export default function DemoGuide() {
   const [isOpen, setIsOpen] = useState(() => !hasSeenGuide());
+  const navigate = useNavigate();
+  const location = useLocation();
 
   if (!DEMO_ACCOUNT) return null;
 
@@ -100,6 +104,18 @@ export default function DemoGuide() {
           className="mt-5 w-full rounded-2xl bg-gray-900 py-3.5 text-sm font-semibold text-white hover:bg-gray-800"
         >
           둘러보기 시작
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            close();
+            void navigate(ROUTES.ONBOARDING, {
+              state: { returnPath: location.pathname },
+            });
+          }}
+          className="mt-2 w-full py-2 text-xs text-gray-400 hover:text-gray-600"
+        >
+          서비스 소개 보기
         </button>
       </div>
     </>

@@ -42,6 +42,10 @@ services:
         # 로그인 화면의 데모 로그인 버튼과 둘러보기 안내에 쓴다 (공개되는 값)
         - VITE_DEMO_EMAIL=${DEMO_EMAIL}
         - VITE_DEMO_PASSWORD=${DEMO_PASSWORD}
+        # 네이버 검색 API 키가 없으면 지도 장소 검색을 숨긴다
+        - VITE_PLACE_SEARCH=${PLACE_SEARCH:-off}
+        # 링크 미리보기(OG 태그)의 이미지 주소에 쓴다
+        - VITE_SITE_URL=https://${DOMAIN}
     container_name: locus-nginx
     depends_on:
       - locus-api

@@ -21,6 +21,7 @@ import type { StoredRecordPin } from '@/infra/types/storage';
 import type { GeocodeAddress } from '@/infra/types/map';
 import MapViewport from '../MapViewport';
 import SearchResultsPanel from '../SearchResultsPanel';
+import { PLACE_SEARCH_ENABLED } from '@/infra/map/placeSearchConfig';
 
 export function MainMapPageDesktop() {
   const location = useLocation();
@@ -219,6 +220,11 @@ export function MainMapPageDesktop() {
     setPinSelectedRecordIds(ids);
     // 카드 리스트는 항상 all API 결과만 사용
     setPinSelectedRecordsOverride(null);
+    // 기록 요약 패널이 열려 있으면 누른 핀에 맞춘다.
+    // 기록 하나면 그 기록의 요약으로 바꾸고, 여러 기록이 묶인 핀이면 목록으로 돌아간다.
+    setSelectedRecordId((current) =>
+      current ? (ids.length === 1 ? recordId : null) : current,
+    );
 
     if (ids.length === 1 && meta?.singleRecord?.location && meta?.coordinates) {
       setPinSelectedLocationWithCoords({
@@ -248,6 +254,12 @@ export function MainMapPageDesktop() {
     setPinSelectedRecordIds(null);
     setPinSelectedLocationWithCoords(null);
     setPinSelectedRecordsOverride(null);
+  };
+
+  // 지도 빈 곳을 눌러 선택을 풀면 사이드바도 전체 목록으로 돌아간다
+  const handleMapSelectionClear = () => {
+    handleClearPinSelection();
+    setSelectedRecordId(null);
   };
 
   const handleMapPlaceSelect = (address: GeocodeAddress) => {
@@ -320,6 +332,8 @@ export function MainMapPageDesktop() {
               targetLocation={targetLocation}
               onTargetLocationChange={setTargetLocation}
               onRecordPinClick={handleRecordPinClick}
+              selectedRecordId={selectedRecordId}
+              onSelectionClear={handleMapSelectionClear}
               onCreateRecord={(
                 location: Location,
                 coordinates?: Coordinates,
@@ -343,28 +357,30 @@ export function MainMapPageDesktop() {
           </Suspense>
         </div>
 
-        {/* 지도 우측 상단 장소 검색 (absolute) */}
-        <div className="absolute top-4 right-4 z-20 w-[min(400px,calc(100%-2rem))] flex flex-col gap-1 pointer-events-auto">
-          <input
-            type="search"
-            value={mapPlaceSearchQuery}
-            onChange={(e) => setMapPlaceSearchQuery(e.target.value)}
-            onFocus={(e) => e.target.select()}
-            placeholder="장소 검색..."
-            aria-label="장소 검색"
-            className="w-full h-11 px-4 rounded-xl border border-gray-200 bg-white/95 shadow-sm text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400"
-          />
-          <SearchResultsPanel
-            isOpen={mapPlaceSearchQuery.trim().length > 0}
-            isLoading={isGeocoding}
-            query={mapPlaceSearchQuery}
-            results={geocodeData?.data?.addresses}
-            onSelect={handleMapPlaceSelect}
-            onClose={() => setMapPlaceSearchQuery('')}
-            alignRight
-            alignRightOffsetTop="3.25rem"
-          />
-        </div>
+        {/* 지도 우측 상단 장소 검색 (absolute). 검색 API 키가 없는 배포에서는 숨긴다 */}
+        {PLACE_SEARCH_ENABLED && (
+          <div className="absolute top-4 right-4 z-20 w-[min(400px,calc(100%-2rem))] flex flex-col gap-1 pointer-events-auto">
+            <input
+              type="search"
+              value={mapPlaceSearchQuery}
+              onChange={(e) => setMapPlaceSearchQuery(e.target.value)}
+              onFocus={(e) => e.target.select()}
+              placeholder="장소 검색..."
+              aria-label="장소 검색"
+              className="w-full h-11 px-4 rounded-xl border border-gray-200 bg-white/95 shadow-sm text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400"
+            />
+            <SearchResultsPanel
+              isOpen={mapPlaceSearchQuery.trim().length > 0}
+              isLoading={isGeocoding}
+              query={mapPlaceSearchQuery}
+              results={geocodeData?.data?.addresses}
+              onSelect={handleMapPlaceSelect}
+              onClose={() => setMapPlaceSearchQuery('')}
+              alignRight
+              alignRightOffsetTop="3.25rem"
+            />
+          </div>
+        )}
       </main>
 
       {/* 알림 토스트 영역 */}

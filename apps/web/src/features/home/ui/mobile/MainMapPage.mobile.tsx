@@ -24,6 +24,7 @@ import type { Record, Coordinates } from '@/features/record/types';
 import type { MainMapPageLocationState } from '@features/home/types/mainMapPage';
 import type { StoredRecordPin } from '@/infra/types/storage';
 import MapViewport from '../MapViewport';
+import { PLACE_SEARCH_ENABLED } from '@/infra/map/placeSearchConfig';
 
 export function MainMapPageMobile() {
   const location = useLocation();
@@ -197,7 +198,8 @@ export function MainMapPageMobile() {
     <div className="flex flex-col h-screen bg-white relative overflow-hidden">
       <AppHeader
         onTitleClick={() => setShowPwaInstallGuide(true)}
-        onSearchClick={handleSearchClick}
+        // 검색 API 키가 없는 배포에서는 장소 검색 버튼을 숨긴다
+        onSearchClick={PLACE_SEARCH_ENABLED ? handleSearchClick : undefined}
         onSettingsClick={handleSettingsClick}
         isSearchActive={isSearchActive}
         searchValue={searchValue}

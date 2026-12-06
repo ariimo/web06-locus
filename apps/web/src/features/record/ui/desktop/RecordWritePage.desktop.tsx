@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { XIcon } from '@/shared/ui/icons/XIcon';
 import { MapPinIcon } from '@/shared/ui/icons/MapPinIcon';
 import { ImageUploadButton } from '@/shared/ui/form';
+import { IS_DEMO } from '@/infra/demo/demoConfig';
+import DemoUnavailableNotice from '@/features/demo/ui/DemoUnavailableNotice';
 import { useRecordForm } from '../hook/useRecordForm';
 import { useCreateRecord } from '../../hooks/useCreateRecord';
 import { useGetTags } from '../../hooks/useGetTags';
@@ -225,15 +227,19 @@ export function RecordWritePageDesktop({
 
         {/* 3. 사진 추가 */}
         <section>
-          <ImageUploadButton
-            label="사진 추가"
-            onFilesSelected={handleFilesSelected}
-            selectedImages={selectedImages}
-            previewUrls={previewUrls}
-            onRemoveImage={handleRemoveFile}
-            maxFiles={5}
-            isCompressing={isCompressing}
-          />
+          {IS_DEMO ? (
+            <DemoUnavailableNotice message="사진 업로드는 데모에서 꺼져 있어요." />
+          ) : (
+            <ImageUploadButton
+              label="사진 추가"
+              onFilesSelected={handleFilesSelected}
+              selectedImages={selectedImages}
+              previewUrls={previewUrls}
+              onRemoveImage={handleRemoveFile}
+              maxFiles={5}
+              isCompressing={isCompressing}
+            />
+          )}
         </section>
 
         {/* 4. 태그 설정 */}
