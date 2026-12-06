@@ -256,6 +256,12 @@ export function MainMapPageDesktop() {
     setPinSelectedRecordsOverride(null);
   };
 
+  // 지도 빈 곳을 눌러 선택을 풀면 사이드바도 전체 목록으로 돌아간다
+  const handleMapSelectionClear = () => {
+    handleClearPinSelection();
+    setSelectedRecordId(null);
+  };
+
   const handleMapPlaceSelect = (address: GeocodeAddress) => {
     setTargetLocation({
       lat: parseFloat(address.latitude),
@@ -326,6 +332,8 @@ export function MainMapPageDesktop() {
               targetLocation={targetLocation}
               onTargetLocationChange={setTargetLocation}
               onRecordPinClick={handleRecordPinClick}
+              selectedRecordId={selectedRecordId}
+              onSelectionClear={handleMapSelectionClear}
               onCreateRecord={(
                 location: Location,
                 coordinates?: Coordinates,

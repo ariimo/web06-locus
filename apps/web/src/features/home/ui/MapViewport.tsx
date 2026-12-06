@@ -53,6 +53,8 @@ export default function MapViewport({
   onTargetLocationChange,
   onCreateRecord,
   onRecordPinClick,
+  selectedRecordId,
+  onSelectionClear,
   renderLocationConfirmation,
 }: MapViewportProps) {
   const navigate = useNavigate();
@@ -550,6 +552,8 @@ export default function MapViewport({
           polyline.setMap(null);
         });
         polylinesRef.current = [];
+        // 사이드바의 선택(목록 필터, 기록 요약)도 함께 푼다
+        onSelectionClear?.();
       } else {
         // 빈 공간 클릭 시 기록 생성 바텀시트/모달 열기 (데스크톱은 하단 중앙 고정 모달)
         const latlng = e.coord as naver.maps.LatLng;
@@ -590,6 +594,27 @@ export default function MapViewport({
     showConnectionLinesForRecordId,
     renderLocationConfirmation,
   ]);
+
+  // 사이드바에서 기록을 고르면 지도도 그 기록 기준으로 연결선·강조를 보여준다.
+  // (핀을 눌렀을 때와 같은 모습. 선택이 풀릴 때(null)는 지도의 현재 표시를 건드리지 않는다)
+  useEffect(() => {
+    if (!selectedRecordId) return;
+    setShowConnectionLinesForRecordId(selectedRecordId);
+    setSelectedPinId(selectedRecordId);
+
+    // 기록 위치가 화면 밖이면 그 위치로 옮긴다
+    const map = mapInstanceRef.current;
+    const coordinates = recordCoordinatesMap[selectedRecordId];
+    const naverMaps = window.naver?.maps;
+    if (!map || !coordinates || !naverMaps) return;
+    const position = new naverMaps.LatLng(coordinates.lat, coordinates.lng);
+    const bounds = map.getBounds() as naver.maps.LatLngBounds;
+    if (!bounds.hasLatLng(position)) {
+      map.panTo(position);
+    }
+    // 같은 기록을 다시 골랐을 때만 반응하면 되므로 좌표 맵은 의존성에서 제외
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedRecordId]);
 
   // 지도 로드 후 한 번만 오리 노출 트리거 (시나리오·확률 로직은 별도에서 확장 가능)
   useEffect(() => {
