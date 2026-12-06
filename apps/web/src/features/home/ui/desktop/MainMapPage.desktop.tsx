@@ -220,6 +220,11 @@ export function MainMapPageDesktop() {
     setPinSelectedRecordIds(ids);
     // 카드 리스트는 항상 all API 결과만 사용
     setPinSelectedRecordsOverride(null);
+    // 기록 요약 패널이 열려 있으면 누른 핀에 맞춘다.
+    // 기록 하나면 그 기록의 요약으로 바꾸고, 여러 기록이 묶인 핀이면 목록으로 돌아간다.
+    setSelectedRecordId((current) =>
+      current ? (ids.length === 1 ? recordId : null) : current,
+    );
 
     if (ids.length === 1 && meta?.singleRecord?.location && meta?.coordinates) {
       setPinSelectedLocationWithCoords({
