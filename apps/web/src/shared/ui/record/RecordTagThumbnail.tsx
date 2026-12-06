@@ -38,6 +38,8 @@ const getTagStyle = (tag: string | undefined): TagStyle => {
 
 interface RecordTagThumbnailProps {
   tags: string[];
+  /** 카드 안의 작은 썸네일은 md, 상세 화면의 큰 영역은 lg */
+  size?: 'md' | 'lg';
   className?: string;
 }
 
@@ -47,6 +49,7 @@ interface RecordTagThumbnailProps {
  */
 export function RecordTagThumbnail({
   tags,
+  size = 'md',
   className = '',
 }: RecordTagThumbnailProps) {
   const firstTag = tags[0];
@@ -57,9 +60,17 @@ export function RecordTagThumbnail({
       className={`flex h-full w-full flex-col items-center justify-center gap-1 bg-linear-to-br ${background} ${className}`}
       aria-hidden="true"
     >
-      <span className="text-3xl leading-none">{emoji}</span>
+      <span
+        className={`leading-none ${size === 'lg' ? 'text-7xl' : 'text-3xl'}`}
+      >
+        {emoji}
+      </span>
       {firstTag && (
-        <span className="max-w-full truncate px-1 text-[11px] font-semibold text-gray-700/80">
+        <span
+          className={`max-w-full truncate px-1 font-semibold text-gray-700/80 ${
+            size === 'lg' ? 'text-base' : 'text-[11px]'
+          }`}
+        >
           #{firstTag}
         </span>
       )}

@@ -17,6 +17,8 @@ import type {
 import { formatDateShort } from '@/shared/utils/dateUtils';
 import ConnectionNetworkView from '@/features/connection/ui/ConnectionNetworkView';
 import { RecordImageSlider } from '@/shared/ui/record';
+import { RecordTagThumbnail } from '@/shared/ui/record/RecordTagThumbnail';
+import { hasRecordImage } from '@/shared/utils/recordImageUtils';
 
 export function RecordDetailPageDesktop({
   title,
@@ -143,7 +145,7 @@ export function RecordDetailPageDesktop({
                   className="rounded-2xl"
                 />
               </div>
-            ) : imageUrl ? (
+            ) : hasRecordImage(imageUrl) ? (
               <div className="w-full aspect-video rounded-2xl overflow-hidden bg-gray-100 mb-6">
                 <img
                   src={imageUrl}
@@ -151,7 +153,11 @@ export function RecordDetailPageDesktop({
                   className="w-full h-full object-cover"
                 />
               </div>
-            ) : null}
+            ) : (
+              <div className="w-full aspect-video rounded-2xl overflow-hidden mb-6">
+                <RecordTagThumbnail tags={tags} size="lg" />
+              </div>
+            )}
 
             {/* 기록 요약 */}
             <div className="mb-6">
@@ -295,7 +301,7 @@ export function RecordDetailPageDesktop({
               className="rounded-[40px]"
             />
           </div>
-        ) : imageUrl ? (
+        ) : hasRecordImage(imageUrl) ? (
           <div className="w-full aspect-21/9 rounded-[40px] overflow-hidden shadow-2xl mb-12">
             <img
               src={imageUrl}
@@ -303,7 +309,11 @@ export function RecordDetailPageDesktop({
               className="w-full h-full object-cover"
             />
           </div>
-        ) : null}
+        ) : (
+          <div className="w-full aspect-21/9 rounded-[40px] overflow-hidden shadow-2xl mb-12">
+            <RecordTagThumbnail tags={tags} size="lg" />
+          </div>
+        )}
 
         {/* 본문 및 사이드바 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
@@ -440,14 +450,14 @@ function ConnectedRecordsSection({
                 <div className="rounded-2xl overflow-hidden bg-white border border-gray-100 hover:border-gray-200 transition-all hover:shadow-md">
                   {/* 이미지 */}
                   <div className="w-full aspect-4/3 bg-gray-100 overflow-hidden">
-                    {record.imageUrl ? (
+                    {hasRecordImage(record.imageUrl) ? (
                       <img
                         src={record.imageUrl}
                         alt={record.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gray-100" />
+                      <RecordTagThumbnail tags={record.tags} />
                     )}
                   </div>
                   {/* 콘텐츠 */}

@@ -753,8 +753,6 @@ function RecordSummaryPanel({
       return url;
     })
     .filter((url): url is string => Boolean(url));
-  const imageUrl =
-    imageUrls.length > 0 ? imageUrls[0] : RECORD_PLACEHOLDER_IMAGE;
 
   return (
     <motion.div
@@ -860,25 +858,7 @@ function RecordSummaryPanel({
               className="rounded-none"
             />
           ) : (
-            <>
-              <ImageSkeleton className="absolute inset-0 z-0" />
-              <img
-                src={imageUrl}
-                alt={recordDetail.title}
-                className="w-auto max-w-full h-auto max-h-[300px] object-cover group-hover:scale-105 transition-all duration-700 relative z-10"
-                onLoad={(e) => {
-                  const img = e.currentTarget;
-                  const skeleton = img.previousElementSibling as HTMLElement;
-                  if (skeleton) {
-                    skeleton.style.opacity = '0';
-                    setTimeout(() => skeleton.remove(), 300);
-                  }
-                }}
-                onError={(e) => {
-                  e.currentTarget.style.opacity = '0';
-                }}
-              />
-            </>
+            <RecordTagThumbnail tags={tags} size="lg" className="h-[200px]" />
           )}
         </div>
 

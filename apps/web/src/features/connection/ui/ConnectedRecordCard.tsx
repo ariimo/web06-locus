@@ -1,4 +1,5 @@
-import { RECORD_PLACEHOLDER_IMAGE } from '@/shared/constants/record';
+import { RecordTagThumbnail } from '@/shared/ui/record/RecordTagThumbnail';
+import { hasRecordImage } from '@/shared/utils/recordImageUtils';
 import { LocationIcon } from '@/shared/ui/icons/LocationIcon';
 import { XIcon } from '@/shared/ui/icons/XIcon';
 import { formatDateShort } from '@/shared/utils/dateUtils';
@@ -82,7 +83,11 @@ export default function ConnectedRecordCard({
         onClick ? 'cursor-pointer hover:bg-gray-50 transition-colors' : ''
       } ${className}`}
     >
-      <ConnectedRecordImage imageUrl={record.imageUrl} title={record.title} />
+      <ConnectedRecordImage
+        imageUrl={record.imageUrl}
+        title={record.title}
+        tags={record.tags}
+      />
       <div className="flex-1 min-w-0">
         <ConnectedRecordTitle title={record.title} />
         <ConnectedRecordLocationDate
@@ -102,19 +107,24 @@ export default function ConnectedRecordCard({
 function ConnectedRecordImage({
   imageUrl,
   title,
+  tags,
 }: {
   imageUrl?: string;
   title: string;
+  tags: string[];
 }) {
-  const src = imageUrl ?? RECORD_PLACEHOLDER_IMAGE;
   return (
     <div className="shrink-0 w-20 h-20 rounded-lg overflow-hidden">
-      <img
-        src={src}
-        alt={`${title} 기록 이미지`}
-        className="w-full h-full object-cover"
-        aria-label={`${title} 기록의 이미지`}
-      />
+      {hasRecordImage(imageUrl) ? (
+        <img
+          src={imageUrl}
+          alt={`${title} 기록 이미지`}
+          className="w-full h-full object-cover"
+          aria-label={`${title} 기록의 이미지`}
+        />
+      ) : (
+        <RecordTagThumbnail tags={tags} />
+      )}
     </div>
   );
 }
