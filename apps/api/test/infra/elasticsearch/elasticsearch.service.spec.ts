@@ -19,6 +19,7 @@ describe('ElasticsearchService (external version 쓰기)', () => {
   const mockClient = {
     index: jest.fn(),
     delete: jest.fn(),
+    mget: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -135,6 +136,50 @@ describe('ElasticsearchService (external version 쓰기)', () => {
       await expect(
         service.deleteDocument('records', '100', 9),
       ).rejects.toMatchObject({ statusCode: 500 });
+    });
+  });
+
+  describe('getDocuments', () => {
+    test('id가 없으면 ES를 호출하지 않아야 한다', async () => {
+      const result = await service.getDocuments('records', []);
+
+      expect(result.size).toBe(0);
+      expect(mockClient.mget).not.toHaveBeenCalled();
+    });
+
+    test('찾은 문서만 id별로 돌려줘야 한다', async () => {
+      mockClient.mget.mockResolvedValue({
+        docs: [
+          { _id: '1', found: true, _source: { title: 'a' } },
+          { _id: '2', found: false },
+        ],
+      });
+
+      const result = await service.getDocuments<{ title: string }>('records', [
+        '1',
+        '2',
+      ]);
+
+      expect(mockClient.mget).toHaveBeenCalledWith({
+        index: 'records',
+        ids: ['1', '2'],
+      });
+      expect([...result.entries()]).toEqual([['1', { title: 'a' }]]);
+    });
+
+    test('문서 단위 오류는 예외로 알려야 한다', async () => {
+      mockClient.mget.mockResolvedValue({
+        docs: [
+          {
+            _id: '1',
+            error: { type: 'index_not_found_exception', reason: '인덱스 없음' },
+          },
+        ],
+      });
+
+      await expect(service.getDocuments('records', ['1'])).rejects.toThrow(
+        '인덱스 없음',
+      );
     });
   });
 });

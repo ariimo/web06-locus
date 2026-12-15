@@ -12,6 +12,7 @@ describe('RecordSnapshotService', () => {
   const mockTx = {
     record: {
       findUniqueOrThrow: jest.fn(),
+      findMany: jest.fn(),
     },
   };
   const tx = mockTx as unknown as Prisma.TransactionClient;
@@ -173,6 +174,23 @@ describe('RecordSnapshotService', () => {
       expect(payload.recordId).toBe('9007199254740993');
       expect(payload.userId).toBe('42');
       expect(payload.createdAt).toBe('2026-01-02T03:04:05.000Z');
+    });
+  });
+
+  describe('findSnapshotsAfter', () => {
+    test('id 순서로 afterId 다음 기록을 읽어 스냅샷으로 바꿔야 한다', async () => {
+      mockTx.record.findMany.mockResolvedValue([buildRow({ id: 5n })]);
+
+      const result = await service.findSnapshotsAfter(tx, 4n, 200);
+
+      expect(mockTx.record.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: { gt: 4n } },
+          orderBy: { id: 'asc' },
+          take: 200,
+        }),
+      );
+      expect(result.map((payload) => payload.recordId)).toEqual(['5']);
     });
   });
 });

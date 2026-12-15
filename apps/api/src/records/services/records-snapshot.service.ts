@@ -58,6 +58,25 @@ export const toRecordSyncPayload = (
 @Injectable()
 export class RecordSnapshotService {
   /**
+   * id 순서로 `afterId` 다음 기록들의 스냅샷을 읽는다. (keyset 페이지네이션)
+   * - 정합성 점검처럼 기록 전체를 훑을 때 쓴다. 잠그지 않으므로 결과는 읽은 시점의 상태다.
+   */
+  async findSnapshotsAfter(
+    client: Prisma.TransactionClient,
+    afterId: bigint,
+    take: number,
+  ): Promise<RecordSyncPayload[]> {
+    const rows = await client.record.findMany({
+      where: { id: { gt: afterId } },
+      orderBy: { id: 'asc' },
+      take,
+      select: SNAPSHOT_SELECT,
+    });
+
+    return rows.map(toRecordSyncPayload);
+  }
+
+  /**
    * 변경이 반영된 트랜잭션 안에서 호출해 "이 시점의 기록 전체 상태"를 만든다.
    * - Outbox 이벤트가 항상 완전한 스냅샷을 싣게 해, 컨슈머가 DB를 다시 읽지 않고도
    *   버전(outbox id) 기준으로 ES를 덮어쓸 수 있게 한다.
