@@ -1,12 +1,5 @@
+import { readPositiveInt } from '@/cli/cli-args';
 import { DEFAULT_RESYNC_OPTIONS, ResyncOptions } from './resync.types';
-
-const readPositiveInt = (name: string, raw: string): number => {
-  const value = Number(raw);
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new Error(`--${name}은 1 이상의 정수여야 합니다: ${raw}`);
-  }
-  return value;
-};
 
 /**
  * CLI 인자를 옵션으로 바꾼다.

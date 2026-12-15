@@ -47,6 +47,51 @@ export class OutboxService {
     });
   }
 
+  /** 기준 시각 이전에 처리가 끝난(DONE) 행 조건 */
+  private doneBefore(cutoff: Date): Prisma.OutboxWhereInput {
+    return { status: OutboxStatus.DONE, processedAt: { lt: cutoff } };
+  }
+
+  /** 기준 시각 이전에 처리가 끝난(DONE) 행의 수 */
+  async countDoneBefore(cutoff: Date): Promise<number> {
+    return this.prisma.outbox.count({ where: this.doneBefore(cutoff) });
+  }
+
+  /**
+   * 기준 시각 이전에 처리가 끝난(DONE) 행을 오래된 id 순서로 최대 take개 지운다.
+   * - 지운 행 수를 돌려준다. 지울 행이 없으면 0이다.
+   * - 반드시 DELETE로만 지운다. id 시퀀스를 되돌리면(TRUNCATE ... RESTART IDENTITY)
+   *   outbox id를 ES 버전으로 쓰는 동기화 규칙이 깨진다.
+   */
+  async deleteDoneBefore(cutoff: Date, take: number): Promise<number> {
+    const rows = await this.prisma.outbox.findMany({
+      where: this.doneBefore(cutoff),
+      orderBy: { id: 'asc' },
+      take,
+      select: { id: true },
+    });
+    if (rows.length === 0) return 0;
+
+    const { count } = await this.prisma.outbox.deleteMany({
+      where: {
+        id: { in: rows.map((row) => row.id) },
+        status: OutboxStatus.DONE,
+      },
+    });
+    return count;
+  }
+
+  /** 상태별 행 수 */
+  async countByStatus(): Promise<Partial<Record<OutboxStatus, number>>> {
+    const groups = await this.prisma.outbox.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    });
+    return Object.fromEntries(
+      groups.map((group) => [group.status, group._count._all]),
+    );
+  }
+
   async updateStatus(id: bigint, status: OutboxStatus) {
     await this.prisma.outbox.update({
       where: { id },

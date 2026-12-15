@@ -18,6 +18,8 @@ describe('OutboxService', () => {
       findMany: jest.fn(),
       update: jest.fn(),
       count: jest.fn(),
+      deleteMany: jest.fn(),
+      groupBy: jest.fn(),
     },
   };
 
@@ -530,6 +532,67 @@ describe('OutboxService', () => {
       expect(mockPrismaService.outbox.count).toHaveBeenCalledWith({
         where: { status: { in: [OutboxStatus.PENDING, OutboxStatus.RETRY] } },
       });
+    });
+  });
+
+  describe('countDoneBefore', () => {
+    test('기준 시각 이전에 처리가 끝난 DONE 행 수를 세어야 한다', async () => {
+      const cutoff = new Date('2026-01-01T00:00:00.000Z');
+      mockPrismaService.outbox.count.mockResolvedValue(5);
+
+      const result = await service.countDoneBefore(cutoff);
+
+      expect(result).toBe(5);
+      expect(mockPrismaService.outbox.count).toHaveBeenCalledWith({
+        where: { status: OutboxStatus.DONE, processedAt: { lt: cutoff } },
+      });
+    });
+  });
+
+  describe('deleteDoneBefore', () => {
+    const cutoff = new Date('2026-01-01T00:00:00.000Z');
+
+    test('지울 행이 없으면 삭제 쿼리를 보내지 않고 0을 반환해야 한다', async () => {
+      mockPrismaService.outbox.findMany.mockResolvedValue([]);
+
+      const result = await service.deleteDoneBefore(cutoff, 100);
+
+      expect(result).toBe(0);
+      expect(mockPrismaService.outbox.deleteMany).not.toHaveBeenCalled();
+    });
+
+    test('오래된 id 순서로 take개를 골라, DONE 상태인 것만 지워야 한다', async () => {
+      mockPrismaService.outbox.findMany.mockResolvedValue([
+        { id: 1n },
+        { id: 2n },
+      ]);
+      mockPrismaService.outbox.deleteMany.mockResolvedValue({ count: 2 });
+
+      const result = await service.deleteDoneBefore(cutoff, 2);
+
+      expect(result).toBe(2);
+      expect(mockPrismaService.outbox.findMany).toHaveBeenCalledWith({
+        where: { status: OutboxStatus.DONE, processedAt: { lt: cutoff } },
+        orderBy: { id: 'asc' },
+        take: 2,
+        select: { id: true },
+      });
+      expect(mockPrismaService.outbox.deleteMany).toHaveBeenCalledWith({
+        where: { id: { in: [1n, 2n] }, status: OutboxStatus.DONE },
+      });
+    });
+  });
+
+  describe('countByStatus', () => {
+    test('상태별 행 수를 객체로 돌려줘야 한다', async () => {
+      mockPrismaService.outbox.groupBy.mockResolvedValue([
+        { status: OutboxStatus.DONE, _count: { _all: 10 } },
+        { status: OutboxStatus.DEAD, _count: { _all: 1 } },
+      ]);
+
+      const result = await service.countByStatus();
+
+      expect(result).toEqual({ DONE: 10, DEAD: 1 });
     });
   });
 });
