@@ -31,6 +31,9 @@ export const parseResyncArgs = (argv: string[]): ResyncOptions => {
       case '--max-pending':
         options.maxPending = readPositiveInt('max-pending', value);
         break;
+      case '--max-wait':
+        options.maxWaitMs = readPositiveInt('max-wait', value) * 1000;
+        break;
       default:
         throw new Error(`알 수 없는 인자: ${arg}`);
     }
