@@ -40,6 +40,13 @@ export class OutboxService {
     });
   }
 
+  /** 아직 발행되지 않은(PENDING, RETRY) 이벤트 수 */
+  async countPending(): Promise<number> {
+    return this.prisma.outbox.count({
+      where: { status: { in: [OutboxStatus.PENDING, OutboxStatus.RETRY] } },
+    });
+  }
+
   async updateStatus(id: bigint, status: OutboxStatus) {
     await this.prisma.outbox.update({
       where: { id },

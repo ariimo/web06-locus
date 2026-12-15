@@ -212,6 +212,27 @@ export class ElasticsearchService {
     return error instanceof errors.ResponseError && error.statusCode === 409;
   }
 
+  /**
+   * id 목록의 문서를 한 번에 읽는다.
+   * - mget은 실시간 조회라 방금 색인된 문서도 보인다.
+   * - 없는 문서는 결과 Map에 들어가지 않는다. 문서 단위 오류(인덱스 없음 등)는 예외로 알린다.
+   */
+  async getDocuments<T>(index: string, ids: string[]): Promise<Map<string, T>> {
+    const documents = new Map<string, T>();
+    if (ids.length === 0) return documents;
+
+    const response = await this.elasticsearchService.mget<T>({ index, ids });
+    for (const doc of response.docs) {
+      if ('error' in doc) {
+        throw new Error(
+          `ES 문서 조회 실패(${doc._id}): ${doc.error.reason ?? doc.error.type}`,
+        );
+      }
+      if (doc.found && doc._source) documents.set(doc._id, doc._source);
+    }
+    return documents;
+  }
+
   async search<T>(params: SearchRequest): Promise<SearchResponse<T>> {
     return this.elasticsearchService.search<T>(params);
   }

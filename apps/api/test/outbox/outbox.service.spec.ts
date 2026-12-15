@@ -17,6 +17,7 @@ describe('OutboxService', () => {
     outbox: {
       findMany: jest.fn(),
       update: jest.fn(),
+      count: jest.fn(),
     },
   };
 
@@ -516,6 +517,19 @@ describe('OutboxService', () => {
         }),
       );
       expect(result).toEqual({ status: expected, retryCount: nth });
+    });
+  });
+
+  describe('countPending', () => {
+    test('PENDING과 RETRY 상태의 이벤트 수를 세어야 한다', async () => {
+      mockPrismaService.outbox.count.mockResolvedValue(12);
+
+      const result = await service.countPending();
+
+      expect(result).toBe(12);
+      expect(mockPrismaService.outbox.count).toHaveBeenCalledWith({
+        where: { status: { in: [OutboxStatus.PENDING, OutboxStatus.RETRY] } },
+      });
     });
   });
 });
